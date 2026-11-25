@@ -1,0 +1,16 @@
+[package]
+name = "__SLUG__"
+version = "0.1.0"
+description = "__NAME__ by OGCrafts"
+license = "MIT"
+edition = "2021"
+[lib]
+name = "__LIB___lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+[dependencies]
+ogc-kit = { path = "../kit/rust" }
+tauri = { version = "2", features = [] }
+[features]
+custom-protocol = ["tauri/custom-protocol"]

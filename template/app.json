@@ -1,0 +1,10 @@
+{
+  "name": "__NAME__",
+  "slug": "__SLUG__",
+  "identifier": "cloud.ogcrafts.__SLUG__",
+  "repo": "og-crafts/__SLUG__",
+  "site": "https://__SLUG__.ogcrafts.cloud",
+  "tagline": "__TAGLINE__",
+  "accent": "__ACCENT__",
+  "private_repo": true
+}

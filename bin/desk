@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""desk - the OGCrafts desktop app pipeline.
+
+  desk new <slug> "<Name>" --accent '#rrggbb' --tagline "..." [--in ~/projects]
+  desk gate [app] [--rust] [--no-build]   the definition of done
+  desk audit                              static checks on every known app (reads only)
+  desk sync [app] [--force]               bring the app's kit up to date
+  desk tokens [app]                       write src/tokens.css from app.json
+  desk accent '#rrggbb'                   the palette an accent gives, and whether it passes
+  desk bump <version> [app]               the version in every file, and a changelog entry to fill
+  desk window [app] [script]              drive the built app in a virtual display (Linux, Podman)
+"""
+import argparse, os, subprocess, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent)); sys.dont_write_bytecode = True
+from desklib import gate, sync, tokens
+APPS = [Path.home() / "projects" / p for p in ("outreach/app", "breakwright", "shardglass")]
+
+def find(s):
+    p = Path(s or ".").resolve()
+    if not (p / "src-tauri").is_dir(): raise SystemExit(f"{p} is not a desktop app folder")
+    return p
+def show(app, bad, notes):
+    print(f"{'FAIL' if bad else 'PASS'} {app.name}"); [print("  x", b) for b in bad]; [print("  -", n) for n in notes]
+    return 1 if bad else 0
+def window(app, script):
+    if subprocess.run(["podman", "image", "exists", "ogc-desktop-ui"]).returncode:
+        subprocess.run(["podman", "build", "-t", "ogc-desktop-ui", "-f", str(app / "kit/checks/Containerfile"), str(app / "kit/checks")], check=True)
+    slug = sync.info(app)["slug"]; env = {**os.environ, "PATH": gate.PATHS, "CARGO_BUILD_JOBS": "2"}
+    for c in (["npm", "run", "-s", "build"], ["nice", "cargo", "build", "-p", slug, "--features", "custom-protocol"]): subprocess.run(c, cwd=app, check=True, env=env)
+    out = app / ".desk/shots"; out.mkdir(parents=True, exist_ok=True)
+    r = subprocess.run(["podman", "run", "--rm", "--network", "none", "--shm-size", "512m", "-e", f"APP={slug}", "-v", f"{app}:/app:ro", "-v", f"{out}:/out", "ogc-desktop-ui", "timeout", "240", "python3", f"/app/lab/{script}"])
+    print("pictures:", out); return r.returncode
+
+def main():
+    a = argparse.ArgumentParser(prog="desk", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); s = a.add_subparsers(dest="c")
+    n = s.add_parser("new"); n.add_argument("slug"); n.add_argument("name"); n.add_argument("--accent", required=True); n.add_argument("--tagline", required=True); n.add_argument("--in", dest="parent", default=str(Path.home() / "projects"))
+    for c in ("gate", "sync", "tokens", "window"): p = s.add_parser(c); p.add_argument("app", nargs="?"); \
+        c == "gate" and (p.add_argument("--rust", action="store_true"), p.add_argument("--no-build", action="store_true")); c == "sync" and p.add_argument("--force", action="store_true"); c == "window" and p.add_argument("script", nargs="?", default="walk.py")
+    s.add_parser("audit"); p = s.add_parser("accent"); p.add_argument("colour"); p = s.add_parser("bump"); p.add_argument("version"); p.add_argument("app", nargs="?")
+    o = a.parse_args()
+    if o.c == "new":
+        d = sync.new(o.slug, o.name, o.accent, o.tagline, o.parent)
+        print(f"{d}\nNext: cd there; npm install; npx tauri icon public/icon.svg (then delete icons/android and icons/ios); cargo generate-lockfile; desk gate --rust; commit.")
+    elif o.c == "gate":
+        d = find(o.app); bad, notes = gate.static(d)
+        if o.no_build: notes.append("typecheck, tests and build NOT run")
+        else: b, m = gate.build(d, o.rust); bad += b; notes += m
+        return show(d, bad, notes)
+    elif o.c == "audit":
+        for d in APPS:
+            if not d.is_dir(): continue
+            bad, notes = gate.static(d); css = [b for b in bad if ".css:" in b]
+            show(d, [b for b in bad if b not in css] + ([f"{len(css)} style findings (desk gate --no-build lists them)"] if css else []), notes)
+    elif o.c == "sync": d = find(o.app); sync.sync(d, o.force); print("kit is current")
+    elif o.c == "tokens": sync.write_tokens(find(o.app)); print("src/tokens.css written")
+    elif o.c == "accent":
+        try:
+            for m, p in tokens.palettes({"accent": o.colour})[0].items(): print(m, {k: p[k] for k in ("primary-strong", "on-primary", "primary", "link")})
+            bad = tokens.contrast({"accent": o.colour})
+        except ValueError as e: raise SystemExit(str(e))
+        print("\n".join(bad) or "passes"); return bool(bad)
+    elif o.c == "bump": d = find(o.app); print(sync.bump(d, o.version), "->", o.version, "(fill the changelog entry)")
+    elif o.c == "window": return window(find(o.app), o.script)
+    else: a.print_help(); return 2
+    return 0
+sys.exit(main())

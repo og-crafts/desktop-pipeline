@@ -1,0 +1,5 @@
+{
+  "releases": [
+    { "version": "0.1.0", "date": "__DATE__", "title": "The first version.", "changes": ["**__NAME__** opens and remembers your theme and panel sizes."] }
+  ]
+}
