@@ -22,6 +22,21 @@ class Tokens(unittest.TestCase):
         css = (sync.KIT / "ui/kit.css").read_text()
         self.assertEqual(set(re.findall(r"var\(--([\w-]+)", css)) - set(re.findall(r"--([\w-]+):", tokens.css({"accent": "#FFB020"}))), set())
         self.assertEqual([p for p in gate.css_problems("kit.css", css) if "restyles the kit" not in p], [])
+class Looks(unittest.TestCase):
+    APP = {"accent": "#FFB020", "tokens": {"light": {"term": "#fafafa"}, "dark": {"term": "#121213"}}, "surfaceTokens": ["term"], "looks": {"grove": {"accent": {"light": "#1c2a22", "dark": "#6ee7a0"}, "dark": {"bg": "#0a0d0b", "term": "#0d1410", "muted": "#b4b4b9"}, "scales": {"r-panel": "22px"}}}}
+    def test_css(self):
+        css = tokens.css(self.APP); self.assertEqual(tokens.contrast(self.APP), [])
+        g = css.split(':root[data-look="grove"][data-theme="dark"] {')[1].split("}")[0]
+        for x in ("--bg: #0a0d0b", "--term: #0d1410", "--primary-strong: #6ee7a0"): self.assertIn(x, g)
+        self.assertIn("--r-panel: 22px", css); self.assertLess(css.index(':root[data-theme="dark"]'), css.index("data-look"))
+    def test_a_bad_look_is_caught(self):
+        import copy
+        a = copy.deepcopy(self.APP); a["looks"]["grove"]["dark"]["muted"] = "#333333"; self.assertIn("grove, dark: --muted", "\n".join(tokens.contrast(a)))
+        for f in (lambda a: a["tokens"]["light"].update(ink="#000000"), lambda a: a["looks"]["grove"]["dark"].update(nope="#000000"), lambda a: a["tokens"]["dark"].pop("term"), lambda a: a["looks"]["grove"]["scales"].update(x="1px")):
+            a = copy.deepcopy(self.APP); f(a)
+            with self.assertRaises(ValueError): tokens.contrast(a)
+    def test_comparison_needs_a_name(self):
+        self.assertIsNone(gate.COMPARE.search("split sideways instead of nesting")); self.assertIsNotNone(gate.COMPARE.search("An Alternative to Postman"))
 class Css(unittest.TestCase):
     def test_catches(self):
         for c in ("a{color:#ff0000}", "a{background:rgba(0,0,0,.1)}", "a{padding:7px}", "a{margin:4px 10px}", "a{font-size:12.5px}", "a{font:500 12.5px x}", "a{border-radius:9px}", "a{z-index:60}", "a{font-weight:700}", ".k-btn{margin:0}", ".x .k-top:hover{margin:0}"):

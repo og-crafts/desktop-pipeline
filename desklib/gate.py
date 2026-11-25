@@ -4,7 +4,7 @@ from pathlib import Path
 from . import sync, tokens
 PATHS = f"{Path.home()}/.local/node/bin:{Path.home()}/.cargo/bin:{os.environ.get('PATH', '')}"
 SCALE = {0, 1, 2, 4, 6, 8, 12, 16, 20, 24, 32, 48}; TYPE = {11, 12, 13, 14, 15, 20, 28}; RADIUS = {0, 1, 2, 4, 6, 8, 12, 14, 999}
-COMPARE = re.compile(r"\b(alternative to|replacement for|clone of|better than|unlike|instead of)\s+[A-Z][a-z]+|\bdrop-in replacement\b", re.I)
+COMPARE = re.compile(r"\b(?i:alternative to|replacement for|clone of|better than|unlike|instead of)\s+[A-Z][a-z]+|\b(?i:drop-in replacement)\b")
 FILES = ["CLAUDE.md", "STATUS.md", "LICENSE", "SECURITY.md", "CONTRIBUTING.md", "THIRD-PARTY-NOTICES.txt", "changelog.json", "docs/RELEASING.md", ".github/dependabot.yml", ".github/workflows/build.yml"]
 
 def git(app, *a): return subprocess.run(["git", *a], cwd=app, capture_output=True, text=True).stdout.strip()
