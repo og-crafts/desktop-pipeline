@@ -29,7 +29,9 @@ def window(app, script):
     slug = sync.info(app)["slug"]; env = {**os.environ, "PATH": gate.PATHS, "CARGO_BUILD_JOBS": "2"}
     for c in (["npm", "run", "-s", "build"], ["nice", "cargo", "build", "-p", slug, "--features", "custom-protocol"]): subprocess.run(c, cwd=app, check=True, env=env)
     out = app / ".desk/shots"; out.mkdir(parents=True, exist_ok=True)
-    r = subprocess.run(["podman", "run", "--rm", "--network", "none", "--shm-size", "512m", "-e", f"APP={slug}", "-v", f"{app}:/app:ro", "-v", f"{out}:/out", "ogc-desktop-ui", "timeout", "240", "python3", f"/app/lab/{script}"])
+    home = (Path.home() / ".local/node").resolve()  # an app whose helper runs on Node finds it on PATH
+    node = ["-v", f"{home}:/opt/node:ro", "-e", "PATH=/opt/node/bin:/usr/local/bin:/usr/bin:/bin"] if sync.info(app).get("tests") == "node" else []
+    r = subprocess.run(["podman", "run", "--rm", "--network", "none", "--shm-size", "512m", "-e", f"APP={slug}", *node, "-v", f"{app}:/app:ro", "-v", f"{out}:/out", "ogc-desktop-ui", "timeout", "240", "python3", f"/app/lab/{script}"])
     print("pictures:", out); return r.returncode
 
 def main():

@@ -89,6 +89,10 @@ def run(app, cmd, timeout=1800):
     except FileNotFoundError as e: return subprocess.CompletedProcess(cmd, 127, "", str(e))
 def tail(r): return " | ".join([l for l in re.sub(r"\x1b\[[0-9;]*m", "", r.stdout + r.stderr).split("\n") if l.strip()][-8:])[-700:]
 
+def node_counts(out):
+    """Node's own runner ends with lines such as `ℹ pass 93` (or `# pass 93`)."""
+    return {k: int(v) for k, v in re.findall(r"^(?:[ℹ#] )?(tests|pass|fail|cancelled|skipped|todo) (\d+)$", re.sub(r"\x1b\[[0-9;]*m", "", out), re.M)}
+
 def build(app, rust=False):
     bad, notes = [], []
     if not (app / "node_modules").exists(): return ["node_modules missing: npm ci"], notes
@@ -101,12 +105,17 @@ def build(app, rust=False):
         except (OSError, ValueError): j = None
         if j is None: bad.append(f"tests gave no result: {tail(r)}")
         else:
-            on_disk = {p.resolve() for b in ("tests", "kit/checks") for p in (app / b).rglob("*.test.ts*")}
+            node = sync.info(app).get("tests") == "node" if (app / "app.json").exists() else False
+            on_disk = {p.resolve() for b in (("kit/checks",) if node else ("tests", "kit/checks")) for p in (app / b).rglob("*.test.ts*")}
             ran = {Path(x["name"]).resolve() for x in j["testResults"]}
             bad += [f"test file never ran: {p.relative_to(app.resolve())}" for p in sorted(on_disk - ran)]
             skipped = j["numPendingTests"] + j.get("numTodoTests", 0)
             if r.returncode or not j["success"]: bad.append(f"tests: {j['numFailedTests']} failed, {j['numFailedTestSuites']} files failed. {tail(r)}")
             notes.append(f"tests: {j['numPassedTests']} passed in {len(ran)} files, {skipped} skipped")
+            if node:
+                r = run(app, ["npm", "test"]); n = node_counts(r.stdout)
+                if r.returncode or not n.get("tests") or n.get("fail") or n.get("cancelled"): bad.append(f"npm test: {tail(r)}")
+                skipped += n.get("skipped", 0) + n.get("todo", 0); notes.append(f"npm test: {n.get('pass', 0)} passed, {n.get('skipped', 0)} skipped")
             if skipped: notes.append("skipped tests are not passes")
     if rust:
         for c in (["nice", "cargo", "test", "--workspace"], ["nice", "cargo", "clippy", "--workspace", "--all-targets", "--", "-D", "warnings"]):

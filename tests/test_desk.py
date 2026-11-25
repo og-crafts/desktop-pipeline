@@ -37,6 +37,14 @@ class Looks(unittest.TestCase):
             with self.assertRaises(ValueError): tokens.contrast(a)
     def test_comparison_needs_a_name(self):
         self.assertIsNone(gate.COMPARE.search("split sideways instead of nesting")); self.assertIsNotNone(gate.COMPARE.search("An Alternative to Postman"))
+class Public(unittest.TestCase):
+    def test_kit_and_template_name_nothing_private(self):
+        import re
+        for d in (sync.KIT, sync.TEMPLATE):
+            for p in d.rglob("*"):
+                if p.is_file() and "__pycache__" not in p.parts: self.assertIsNone(re.search(r"linehouse|shardglass|qualys|predator|homelab|tail38|/home/[a-z]", p.read_text(errors="ignore"), re.I), p)
+class Node(unittest.TestCase):
+    def test_counts(self): self.assertEqual(gate.node_counts('x\n\x1b[34mℹ tests 93\x1b[39m\nℹ pass 92\n# skipped 1\nℹ duration_ms 8.1\n'), {'tests': 93, 'pass': 92, 'skipped': 1})
 class Css(unittest.TestCase):
     def test_catches(self):
         for c in ("a{color:#ff0000}", "a{background:rgba(0,0,0,.1)}", "a{padding:7px}", "a{margin:4px 10px}", "a{font-size:12.5px}", "a{font:500 12.5px x}", "a{border-radius:9px}", "a{z-index:60}", "a{font-weight:700}", ".k-btn{margin:0}", ".x .k-top:hover{margin:0}"):
