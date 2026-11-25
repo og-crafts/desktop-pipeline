@@ -7,6 +7,8 @@ the skill in real work; an independent review of this code.
 **Not carried over yet:** the branded one-click Windows setup, opt-in telemetry and feedback, the AI assistant and MCP parts, site template.
 **My calls:** vendored copy with hashes instead of a package; Manrope everywhere; Grove looks stay Dispatch-only;
 installers on main and tags only; stronger control outline and darker faint/good/warn than Dispatch (contrast).
-**Linehouse moved 2026-11-25** on its branch `feature/family-kit` (worktree `~/projects/outreach/app-kit`, local): gate and the three window walks pass.
-Added for it: looks and app-only tokens in `app.json`. Lesson: snap odd spacing DOWN to the scale (10 to 8); up crowds toolbars.
-**Next:** merge that branch once the autocomplete work on feature/workbench is in (owner's word); then Shardglass, Breakwright, Dispatch. Each needs the owner's yes.
+**Linehouse moved 2026-11-25:** kit merged into local `feature/workbench` (not pushed); `feature/autocomplete-kit` = that + autocomplete, resolved and walked
+(worktree `~/projects/outreach/app-kit`). **Shardglass moved 2026-11-25:** local branch `feature/family-kit`.
+Kit got looks, app-only tokens and one dropdown style. Lessons: snap odd spacing DOWN (10 to 8); anything placed to match a padding moves with it;
+a test lab or port shared by two sessions gives false failures.
+**Next (owner's yes each):** push Linehouse branches; merge Shardglass to main, its GitHub repo; then Breakwright, Dispatch. Clippy clean-up in Linehouse.
