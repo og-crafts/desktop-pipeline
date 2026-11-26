@@ -1,6 +1,6 @@
 # Runs INSIDE the signed-in desktop session (started by run.ps1 through a one-shot scheduled task).
 # Windows PowerShell 5.1, ASCII only. Every result goes to $Dir\out.txt.
-param([string]$Op, [string]$Dir, [string]$Exe = '', [string]$Name = '', [int]$W = 0, [int]$H = 0, [string]$Out = '', [int]$Port = 9222)
+param([string]$Op, [string]$Dir, [string]$Exe = '', [string]$Name = '', [int]$Width = 0, [int]$Height = 0, [string]$Out = '', [int]$Port = 9222, [string]$Env = '')
 $ErrorActionPreference = 'Stop'
 Add-Type -ReferencedAssemblies System.Drawing @"
 using System; using System.Runtime.InteropServices; using System.Drawing;
@@ -32,9 +32,12 @@ try {
       $env:USERPROFILE = Join-Path $Dir 'home'; $env:HOME = $env:USERPROFILE
       $env:WEBVIEW2_USER_DATA_FOLDER = Join-Path $Dir 'wv2'
       $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=$Port"
-      New-Item -ItemType Directory -Force -Path $env:USERPROFILE, $env:WEBVIEW2_USER_DATA_FOLDER | Out-Null
-      $p = Start-Process -FilePath $Exe -WorkingDirectory (Split-Path $Exe) -PassThru
+      foreach ($kv in ($Env -split ';' | Where-Object { $_ })) { $k, $v = $kv -split '=', 2; Set-Item -Path "env:$k" -Value $v }  # e.g. PLAYWRIGHT_BROWSERS_PATH=F:\x
+      # Windows expands the AppData folders from %USERPROFILE%, so with these present the app data lands in the scratch home too.
+      New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\AppData\Roaming", "$env:USERPROFILE\AppData\Local", $env:WEBVIEW2_USER_DATA_FOLDER | Out-Null
+      $p = Start-Process -FilePath $Exe -WorkingDirectory (Split-Path $Exe) -PassThru -RedirectStandardError (Join-Path $Dir "stderr.txt") -RedirectStandardOutput (Join-Path $Dir "stdout.txt")
       say "pid $($p.Id)"
+      Start-Sleep -Seconds 8; $p.Refresh(); if ($p.HasExited) { say "exited with $($p.ExitCode)"; Get-Content (Join-Path $Dir "stderr.txt") -ErrorAction SilentlyContinue | Select-Object -First 15 | ForEach-Object { say "stderr $_" } } else { say "running, window '$($p.MainWindowTitle)'" }
     }
     'info' {
       $p = win; $h = $p.MainWindowHandle; $r = New-Object W32+RECT; [W32]::GetWindowRect($h, [ref]$r) | Out-Null
@@ -43,10 +46,10 @@ try {
       say "pid $($p.Id) processes $n dpi $([W32]::GetDpiForWindow($h)) rect $($r.L),$($r.T),$($r.R),$($r.B) minimized $([W32]::IsIconic($h)) foreground $([int]($fp -eq $p.Id))"
     }
     'size' {
-      # W and H are in the app's own pixels (CSS px); the window gets them times the screen scale.
+      # Width and Height are in the app's own pixels (CSS px); the window gets them times the screen scale.
       $p = win; $h = $p.MainWindowHandle; $k = [W32]::GetDpiForWindow($h) / 96.0
-      [W32]::SetWindowPos($h, [IntPtr]::Zero, 0, 0, [int]($W * $k), [int]($H * $k), 0x0016) | Out-Null  # NOMOVE|NOZORDER|NOACTIVATE
-      say "sized $W x $H at scale $k"
+      [W32]::SetWindowPos($h, [IntPtr]::Zero, 0, 0, [int]($Width * $k), [int]($Height * $k), 0x0016) | Out-Null  # NOMOVE|NOZORDER|NOACTIVATE
+      say "sized $Width x $Height at scale $k"
     }
     'shot' { $p = win; [W32]::Shot($p.MainWindowHandle, $Out); say "shot $Out" }
   }
