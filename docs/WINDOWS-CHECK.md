@@ -14,10 +14,16 @@ Norton 360 (on the Predator) refuses the first start of a new unsigned setup wit
 Update proof: install the previous release, Check for updates, OK. Don't close the "Dispatch Setup" window, that cancels the update.
 
 ## Keeping the owner's copy and data apart (learned 2026-11-26)
-- Don't install the setup if the owner has the app installed. Unpack it instead: `msiexec /a <app>.msi /qn TARGETDIR=<scratch>`, which registers nothing.
-- `WEBVIEW2_USER_DATA_FOLDER` moves only the webview profile. Rust's `home_dir()` follows `USERPROFILE`, so point it at a scratch home too.
-  That covers `~/.ssh`, `known_hosts` and keys the app looks for.
-- Tauri's `app_data_dir()` comes from the Windows known-folder API and ignores environment variables. Back up
-  `%APPDATA%\<identifier>` and `%LOCALAPPDATA%\<identifier>` first and restore them afterwards.
-- Window work (PrintWindow, resizing, the foreground window) only works inside the desktop session. Over SSH, run it through the one-shot task.
-- Scripts: `wincheck/` in the pipeline (`desk.ps1` runs inside the desktop session).
+- Never install over the owner's copy. Unpack instead: `.msi` with `msiexec /a <msi> /qn TARGETDIR=<scratch>`, NSIS `.exe` with
+  7-Zip (`7z x`, installed on the Predator). Neither registers anything.
+- Point `USERPROFILE` at a scratch home with `AppData\Roaming` and `AppData\Local` made inside it. Windows expands the AppData
+  folders from `%USERPROFILE%`, so Tauri's `app_data_dir()` lands there as well. Without those folders the app panics
+  ("unknown path"). Rust's `home_dir()` follows it too (`~/.ssh`, `known_hosts`). `WEBVIEW2_USER_DATA_FOLDER` moves the webview profile.
+  Owner's data folders are still backed up and restored by `run.ps1`; check their newest file times before and after.
+- Window work (PrintWindow, resizing, the foreground window) only works inside the desktop session: run it through the one-shot task.
+- PowerShell 5.1's `Remove-Item -Recurse` can follow a junction and empty its target: `run.ps1 finish` unlinks junctions first.
+- Avoid one-letter script parameters passed through the task (`-H 480` arrived as 4067362).
+- A terminal (xterm) draws on a canvas in WebView2: read it through the app's screen reader mode.
+- "In front after a second launch" is not conclusive when the launch comes from a task; it was yes on later runs.
+- Restart the app inside the journey. Breakwright lost every setting on restart because its helper took a new port each time.
+- Scripts: `wincheck/` (README there). Journeys so far: Linehouse 15/15, Breakwright 16 steps (2026-11-26).

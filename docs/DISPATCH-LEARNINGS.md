@@ -85,6 +85,7 @@ Type: **gate** = a machine can check it. **kit** = solve once in shared code. **
 | The real window is a separate test. Windows checks found bugs jsdom passed: seven in one round, three Grove ones, drag and drop, menus left open | step |
 | CRLF and Node-version bugs appear only on other systems (Breakwright); run tests on Windows and macOS in CI, not only builds | gate |
 | Linehouse's virtual-display walkthrough drives the real app on Linux without a desktop. Best reusable idea of the newer apps | kit |
+| Settings in page storage belong to the page's address: a helper on a random port forgets them every launch (Breakwright, found on Windows 2026-11-26). Every window walk restarts the app once | step + walk |
 
 ### Windows check on the Predator (recipe)
 1. CI artifact, unpack or install; never the owner's data: set `WEBVIEW2_USER_DATA_FOLDER`.

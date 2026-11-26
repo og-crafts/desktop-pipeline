@@ -5,6 +5,8 @@ const { win, stop, attach, step, shot, frame, summary } = require('../lib.cjs')
 const EXE = process.env.EXE, SHOP = process.env.SHOP, ENV = process.env.APP_ENV || '', NAME = process.env.PROC || 'breakwright'
 const launch = () => win(`-Op launch -Exe ${EXE}` + (ENV ? ` -Env ${ENV}` : ''))
 const btn = (p, n, o = {}) => p.getByRole('button', { name: n, ...o })
+// The theme radios sit under their labels (as people click them), so click the label, not the input.
+const pick = async (p, t) => { await p.locator('summary[aria-label=Menu]').click(); await p.locator('.k-segmented label').filter({ hasText: new RegExp(`^${t}$`) }).click(); await p.keyboard.press('Escape') }
 const val = (p) => p.locator('.k-resizer').getAttribute('aria-valuenow').then(Number)
 
 ;(async () => {
@@ -60,7 +62,9 @@ const val = (p) => p.locator('.k-resizer').getAttribute('aria-valuenow').then(Nu
   }, p)
   for (const t of ['Light', 'Dark', 'Follow the system']) {
     await step(`theme: ${t}`, async () => {
-      await p.locator('summary[aria-label=Menu]').click(); await p.getByRole('radio', { name: t }).check(); await p.keyboard.press('Escape'); await p.waitForTimeout(300)
+      await pick(p, t); await p.waitForTimeout(300)
+      const th = await p.evaluate(() => document.documentElement.dataset.theme || 'system'); const want = { Light: 'light', Dark: 'dark' }[t] || 'system'
+      if (th !== want) throw new Error(`data-theme ${th}, wanted ${want}`)
       await shot(p, `bw-05-${t.split(' ')[0].toLowerCase()}`)
     }, p)
   }
@@ -76,7 +80,7 @@ const val = (p) => p.locator('.k-resizer').getAttribute('aria-valuenow').then(Nu
     win(`-Op size -Name ${NAME} -Width 1280 -Height 820`); await p.waitForTimeout(500)
   }, p)
   await step('after a restart: theme and library width remembered', async () => {
-    await p.locator('summary[aria-label=Menu]').click(); await p.getByRole('radio', { name: 'Dark' }).check(); await p.keyboard.press('Escape')
+    await pick(p, 'Dark')
     const w = await val(p).catch(() => null)
     await b.close(); stop(NAME); launch(); ({ b, p, errors } = await attach()); p.setDefaultTimeout(20000)
     await p.getByLabel('Project folder').waitFor({ timeout: 60000 })
@@ -84,6 +88,8 @@ const val = (p) => p.locator('.k-resizer').getAttribute('aria-valuenow').then(Nu
     const w2 = await val(p).catch(() => null); console.log(`      library width ${w} -> ${w2}`); if (w2 !== null && w !== w2) throw new Error('width not kept')
     await shot(p, 'bw-08-restart')
   }, p)
-  console.log('console errors: ' + (errors.length ? errors.slice(0, 5).join(' | ') : 'none'))
+  // The "no native commands" step makes the page try them; the content policy refusing those is expected, not an error.
+  const real = errors.filter((e) => !/ipc\.localhost\/(update_check|open_url|plugin)/.test(e))
+  console.log('console errors: ' + (real.length ? real.slice(0, 5).join(' | ') : 'none') + (errors.length - real.length ? ` (${errors.length - real.length} expected refusals)` : ''))
   await b.close(); stop(NAME); process.exit(summary())
 })().catch((e) => { console.error(e); process.exit(2) })

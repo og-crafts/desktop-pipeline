@@ -15,9 +15,10 @@ Later 2026-11-25: Linehouse `feature/workbench` + `feature/autocomplete-kit` PUS
 repo yet, name owed). **Breakwright moved:** local `feature/family-kit` (PUBLIC repo: not pushed). Kit now fits React 19, Node's runner, pages without native commands.
 **The kit becomes public with Breakwright: never name private apps, machines or people in `kit/` or `template/`** (a test checks it).
 Linehouse's kit copy is one update behind (its session owns the branch): `desk sync` there.
-**2026-11-26 (owner: "yes to 1 and 3, wait on Dispatch"):** Breakwright `feature/family-kit` PUSHED, PR og-crafts/breakwright#3 open (not merged).
-Windows check on the Predator IN PROGRESS: scripts in `wincheck/` (desk.ps1 written; run.ps1, stop and the CDP driver still to write).
-Linehouse needs no new paid build: run 45752475635 (`feature/screens` 70a0bf8, kit synced there) has the Windows installer; Breakwright's comes
-from free run 45763501459. The owner's own Linehouse install and its data are left alone: the build is unpacked to a scratch folder,
-`USERPROFILE` points at a scratch home (Linehouse writes `~/.ssh/known_hosts` there), and the fixed app-data folders are backed up and restored.
-**Dispatch: wait** (owner, 11-26). **Next (owner's yes each):** merge Breakwright #3; Dispatch after #94; clippy clean-up in Linehouse.
+**2026-11-26 (owner: "yes to 1 and 3, wait on Dispatch"):** Breakwright PR og-crafts/breakwright#3 open (kit move + restart port fix, not merged).
+**Windows check DONE** with `wincheck/` (README): Linehouse 15/15 (CI run 45752475635, feature/screens; findings in ../outreach/docs/windows-check-2026-11-26),
+Breakwright 16/16 (run 45768501060). Owner's installed copies and data untouched, scratch removed, task removed. No paid build was needed.
+Found: Breakwright lost settings on every restart (random helper port), fixed on the PR; Linehouse at 720x480 hides the session tab name.
+Not checked on Windows: scaling 125-200 %, drag and drop from Explorer, system dialogs, links to the browser, a real update, WSL/Git Bash/RDP.
+**Dispatch: wait** (owner, 11-26). **Next (owner's yes each):** merge Breakwright #3; Dispatch after #94; clippy clean-up in Linehouse;
+template walk should restart the app once (skill says so; template not changed yet).

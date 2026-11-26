@@ -47,6 +47,9 @@ switch ($Op) {
       elseif (Test-Path $d) { Remove-Item $d -Recurse -Force; "removed new $d" }
     }
     Unregister-ScheduledTask -TaskName $Task -Confirm:$false -ErrorAction SilentlyContinue
+    # PowerShell 5.1 can follow a junction while deleting and empty its TARGET: unlink every link first (rmdir removes only the link).
+    Get-ChildItem $Dir -Recurse -Force -Attributes ReparsePoint -ErrorAction SilentlyContinue | Sort-Object { $_.FullName.Length } -Descending | ForEach-Object { cmd /c rmdir "$($_.FullName)"; "unlinked $($_.FullName)" }
+    if (@(Get-ChildItem $Dir -Recurse -Force -Attributes ReparsePoint -ErrorAction SilentlyContinue).Count) { "links left, not deleting $Dir"; return }
     Remove-Item $Dir -Recurse -Force -ErrorAction SilentlyContinue; if (Test-Path $Dir) { "left $Dir" } else { 'clean' }
   }
 }

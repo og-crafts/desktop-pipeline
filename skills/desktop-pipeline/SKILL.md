@@ -13,7 +13,7 @@ Engine: `~/projects/desktop-pipeline/bin/desk` (no arguments for help), called `
 | 4 Plan | Spec, plan, small stacked PRs. Rust core when the work is native or secret-heavy; TypeScript `src/core` when web or CLI share it | owner approves the plan |
 | 5 Build | Failing test, then code. App styles use tokens only. A part two apps need goes into the kit | `desk gate` passes |
 | 6 Review | Independent reviewer gets the diff, not your reasoning. Anything touching secrets, AI, sync or a local endpoint: always | no accepted finding open |
-| 7 Window | `desk window` (real app, Linux) with the main journey in `lab/walk.py`; LOOK at the pictures. Then Windows: `docs/WINDOWS-CHECK.md` | both done, or "not checked" written down |
+| 7 Window | `desk window` (real app, Linux) with the main journey in `lab/walk.py`, including one restart; LOOK at the pictures. Then Windows: `docs/WINDOWS-CHECK.md` + `wincheck/` | both done, or "not checked" written down |
 | 8 Release | `docs/RELEASING.md` in the app; `desk bump`. Tag, publish, site: each needs the owner's yes | owner publishes |
 | 9 Proof | Install the version before and update inside the app | result in STATUS.md |
 | 10 Learn | A surprise becomes a gate rule with a test, a kit fix, or a line in DISPATCH-LEARNINGS.md, in that order | done |
