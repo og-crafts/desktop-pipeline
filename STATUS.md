@@ -1,4 +1,4 @@
-# Status (2026-11-25): resume here
+# Status (2026-11-26): resume here
 Owner chose the family look and said "dive in". Built: kit, template, `desk`, skill (linked into `~/.claude/skills`). Local git, no remote.
 **Checked:** 29 pipeline tests; a probe app passed `desk gate --rust` (Rust tests, clippy) and, after a small kit fix, `desk gate` (18 UI tests)
 and `desk window` (real app, WebKitGTK). Pictures looked at.
@@ -15,4 +15,9 @@ Later 2026-11-25: Linehouse `feature/workbench` + `feature/autocomplete-kit` PUS
 repo yet, name owed). **Breakwright moved:** local `feature/family-kit` (PUBLIC repo: not pushed). Kit now fits React 19, Node's runner, pages without native commands.
 **The kit becomes public with Breakwright: never name private apps, machines or people in `kit/` or `template/`** (a test checks it).
 Linehouse's kit copy is one update behind (its session owns the branch): `desk sync` there.
-**Next (owner's yes each):** push Breakwright; Dispatch; a Windows check of all three; clippy clean-up in Linehouse.
+**2026-11-26 (owner: "yes to 1 and 3, wait on Dispatch"):** Breakwright `feature/family-kit` PUSHED, PR og-crafts/breakwright#3 open (not merged).
+Windows check on the Predator IN PROGRESS: scripts in `wincheck/` (desk.ps1 written; run.ps1, stop and the CDP driver still to write).
+Linehouse needs no new paid build: run 45752475635 (`feature/screens` 70a0bf8, kit synced there) has the Windows installer; Breakwright's comes
+from free run 45763501459. The owner's own Linehouse install and its data are left alone: the build is unpacked to a scratch folder,
+`USERPROFILE` points at a scratch home (Linehouse writes `~/.ssh/known_hosts` there), and the fixed app-data folders are backed up and restored.
+**Dispatch: wait** (owner, 11-26). **Next (owner's yes each):** merge Breakwright #3; Dispatch after #94; clippy clean-up in Linehouse.

@@ -12,3 +12,12 @@ Only with a CI-built artifact, and only when the owner is logged in. Ask before 
 Write what was not checked as plainly as what was.
 Norton 360 (on the Predator) refuses the first start of a new unsigned setup with "Access is denied" (exit 5); the next start works.
 Update proof: install the previous release, Check for updates, OK. Don't close the "Dispatch Setup" window, that cancels the update.
+
+## Keeping the owner's copy and data apart (learned 2026-11-26)
+- Don't install the setup if the owner has the app installed. Unpack it instead: `msiexec /a <app>.msi /qn TARGETDIR=<scratch>`, which registers nothing.
+- `WEBVIEW2_USER_DATA_FOLDER` moves only the webview profile. Rust's `home_dir()` follows `USERPROFILE`, so point it at a scratch home too.
+  That covers `~/.ssh`, `known_hosts` and keys the app looks for.
+- Tauri's `app_data_dir()` comes from the Windows known-folder API and ignores environment variables. Back up
+  `%APPDATA%\<identifier>` and `%LOCALAPPDATA%\<identifier>` first and restore them afterwards.
+- Window work (PrintWindow, resizing, the foreground window) only works inside the desktop session. Over SSH, run it through the one-shot task.
+- Scripts: `wincheck/` in the pipeline (`desk.ps1` runs inside the desktop session).
