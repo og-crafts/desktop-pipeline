@@ -10,3 +10,5 @@ Only with a CI-built artifact, and only when the owner is logged in. Ask before 
    restart; the app's main journey; 125/150/200 % scaling when a screen allows.
 6. Stop the app, wait until its `msedgewebview2.exe` processes end, then remove the task and the scratch folder.
 Write what was not checked as plainly as what was.
+Norton 360 (on the Predator) refuses the first start of a new unsigned setup with "Access is denied" (exit 5); the next start works.
+Update proof: install the previous release, Check for updates, OK. Don't close the "Dispatch Setup" window, that cancels the update.

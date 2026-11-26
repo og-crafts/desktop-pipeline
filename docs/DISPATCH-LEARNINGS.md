@@ -123,7 +123,7 @@ that have to be written again.
 
 ## 4. Gaps Dispatch itself still has
 
-No recorded real update; no signed builds; scaling at 125/150/200% and the .dmg window unseen; macOS and Linux windows
+Real update recorded 2026-11-26 (0.2.0 -> 0.3.0 on the Predator, `docs/RELEASING.md` step 4); no signed builds; scaling at 125/150/200% and the .dmg window unseen; macOS and Linux windows
 barely tried; light-theme contrast misses in the design file; the long Windows guide is run by hand; Rust panics are not reported.
 
 ## 5. Limits of this read
