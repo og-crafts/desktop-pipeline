@@ -5,7 +5,7 @@ from . import tokens
 ROOT = Path(__file__).resolve().parent.parent
 KIT, TEMPLATE = ROOT / "kit", ROOT / "template"
 _s = importlib.util.spec_from_file_location("kit_verify", KIT / "checks/verify.py"); verify = importlib.util.module_from_spec(_s); _s.loader.exec_module(verify)
-AUTHOR = ("Omprakash Gautam", "356532942+og-crafterr@users.noreply.github.com")
+AUTHOR = ("OG Crafts", "ogcrafts20@gmail.com")  # owner, 2026-11-30; older commits use the og-crafterr noreply address
 PRIVATE = re.compile(r"/home/[a-z]+|qualys|tailscale|100\.\d+\.\d+\.\d+", re.I)
 
 def info(app): return json.loads((app / "app.json").read_text())

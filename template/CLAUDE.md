@@ -5,4 +5,4 @@ Desktop app: Tauri 2, React/TypeScript, Rust. Follow the `desktop-pipeline` skil
 - App styles use tokens only. Class names starting with `k-` belong to the kit.
 - Public words start from the person's problem; never compare with another product.
 - node is in `~/.local/node/bin`, cargo in `~/.cargo/bin`; one build at a time, `CARGO_BUILD_JOBS=2 nice`.
-- Commits: og-crafterr noreply address. Push, merge, tag and publish only when the owner asks.
+- Commits: OG Crafts <ogcrafts20@gmail.com>. Push, merge, tag and publish only when the owner asks.

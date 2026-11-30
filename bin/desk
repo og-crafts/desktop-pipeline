@@ -1,20 +1,27 @@
 #!/usr/bin/env python3
 """desk - the OGCrafts desktop app pipeline.
 
-  desk new <slug> "<Name>" --accent '#rrggbb' --tagline "..." [--in ~/projects]
+  desk new <slug> "<Name>" --accent '#rrggbb' --tagline "..." [--in <folder>]  (default ~/projects; on Windows next to this folder)
   desk gate [app] [--rust] [--no-build]   the definition of done
   desk audit                              static checks on every known app (reads only)
   desk sync [app] [--force]               bring the app's kit up to date
   desk tokens [app]                       write src/tokens.css from app.json
   desk accent '#rrggbb'                   the palette an accent gives, and whether it passes
   desk bump <version> [app]               the version in every file, and a changelog entry to fill
-  desk window [app] [script]              drive the built app in a virtual display (Linux, Podman)
+  desk window [app] [script]              drive the built app in a virtual display (Linux, Podman; on Windows use wincheck/)
+On Windows run it as bin\\desk.cmd (or put bin on PATH).
 """
 import argparse, os, subprocess, sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent)); sys.dont_write_bytecode = True
+if os.name == "nt" and not sys.flags.utf8_mode:  # kit files are UTF-8; Windows would read them as cp1252
+    sys.exit(subprocess.run([sys.executable, "-X", "utf8", __file__, *sys.argv[1:]]).returncode)
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT)); sys.dont_write_bytecode = True
 from desklib import gate, sync, tokens
-APPS = [Path.home() / "projects" / p for p in ("outreach/app", "breakwright", "shardglass")]
+# Linux keeps the apps in ~/projects; on Windows they sit next to this folder (F:\Projects\OG-Crafts\<app>).
+HOME_APPS = Path.home() / "projects"
+APPS = list({p.resolve(): p for p in [HOME_APPS / a for a in ("outreach/app", "breakwright", "shardglass")]
+             + [ROOT.parent / a for a in ("linehouse", "breakwright", "shardglass")] if (p / "src-tauri").is_dir()}.values())
 
 def find(s):
     p = Path(s or ".").resolve()
@@ -24,10 +31,11 @@ def show(app, bad, notes):
     print(f"{'FAIL' if bad else 'PASS'} {app.name}"); [print("  x", b) for b in bad]; [print("  -", n) for n in notes]
     return 1 if bad else 0
 def window(app, script):
+    if os.name == "nt": raise SystemExit("desk window needs Linux (Podman + WebKitGTK). On Windows, check the built app with wincheck/ (wincheck/README.md).")
     if subprocess.run(["podman", "image", "exists", "ogc-desktop-ui"]).returncode:
         subprocess.run(["podman", "build", "-t", "ogc-desktop-ui", "-f", str(app / "kit/checks/Containerfile"), str(app / "kit/checks")], check=True)
     slug = sync.info(app)["slug"]; env = {**os.environ, "PATH": gate.PATHS, "CARGO_BUILD_JOBS": "2"}
-    for c in (["npm", "run", "-s", "build"], ["nice", "cargo", "build", "-p", slug, "--features", "custom-protocol"]): subprocess.run(c, cwd=app, check=True, env=env)
+    for c in (["npm", "run", "-s", "build"], [*gate.NICE, "cargo", "build", "-p", slug, "--features", "custom-protocol"]): subprocess.run(c, cwd=app, check=True, env=env)
     out = app / ".desk/shots"; out.mkdir(parents=True, exist_ok=True)
     home = (Path.home() / ".local/node").resolve()  # an app whose helper runs on Node finds it on PATH
     node = ["-v", f"{home}:/opt/node:ro", "-e", "PATH=/opt/node/bin:/usr/local/bin:/usr/bin:/bin"] if sync.info(app).get("tests") == "node" else []
@@ -36,7 +44,7 @@ def window(app, script):
 
 def main():
     a = argparse.ArgumentParser(prog="desk", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); s = a.add_subparsers(dest="c")
-    n = s.add_parser("new"); n.add_argument("slug"); n.add_argument("name"); n.add_argument("--accent", required=True); n.add_argument("--tagline", required=True); n.add_argument("--in", dest="parent", default=str(Path.home() / "projects"))
+    n = s.add_parser("new"); n.add_argument("slug"); n.add_argument("name"); n.add_argument("--accent", required=True); n.add_argument("--tagline", required=True); n.add_argument("--in", dest="parent", default=str(ROOT.parent if os.name == "nt" else HOME_APPS))
     for c in ("gate", "sync", "tokens", "window"): p = s.add_parser(c); p.add_argument("app", nargs="?"); \
         c == "gate" and (p.add_argument("--rust", action="store_true"), p.add_argument("--no-build", action="store_true")); c == "sync" and p.add_argument("--force", action="store_true"); c == "window" and p.add_argument("script", nargs="?", default="walk.py")
     s.add_parser("audit"); p = s.add_parser("accent"); p.add_argument("colour"); p = s.add_parser("bump"); p.add_argument("version"); p.add_argument("app", nargs="?")

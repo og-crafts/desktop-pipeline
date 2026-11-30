@@ -30,5 +30,5 @@ Engine: `~/projects/desktop-pipeline/bin/desk` (no arguments for help), called `
 - Secrets: planted-secret test for everything that exports, logs, syncs or talks to a model.
 - AI proposes, the person approves each change. Local endpoints: 127.0.0.1, token, refuse Origin and foreign Host, off by default.
 - One build at a time on the homelab, `CARGO_BUILD_JOBS=2`. Never `pkill -f`; stop by PID.
-- Commits use the og-crafterr noreply address. No push, merge, tag, publish or paid call without the owner.
+- Commits use OG Crafts <ogcrafts20@gmail.com> (older ones use the og-crafterr noreply address; leave them). No push, merge, tag, publish or paid call without the owner.
 - Keep STATUS.md (under 80 lines), the board card and memory current.

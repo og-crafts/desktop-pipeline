@@ -1,8 +1,10 @@
 """The definition of done. Static checks on any OGCrafts desktop app; builds on request."""
-import json, os, re, subprocess, tempfile
+import json, os, re, shutil, subprocess, tempfile
 from pathlib import Path
 from . import sync, tokens
-PATHS = f"{Path.home()}/.local/node/bin:{Path.home()}/.cargo/bin:{os.environ.get('PATH', '')}"
+PATHS = os.pathsep.join([str(Path.home() / ".local/node/bin"), str(Path.home() / ".cargo/bin"), os.environ.get("PATH", "")])
+NICE = ["nice"] if shutil.which("nice") else []  # Windows has no nice
+def exe(cmd): return [shutil.which(cmd[0], path=PATHS) or cmd[0], *cmd[1:]]  # npm and npx are .cmd files on Windows
 SCALE = {0, 1, 2, 4, 6, 8, 12, 16, 20, 24, 32, 48}; TYPE = {11, 12, 13, 14, 15, 20, 28}; RADIUS = {0, 1, 2, 4, 6, 8, 12, 14, 999}
 COMPARE = re.compile(r"\b(?i:alternative to|replacement for|clone of|better than|unlike|instead of)\s+[A-Z][a-z]+|\b(?i:drop-in replacement)\b")
 FILES = ["CLAUDE.md", "STATUS.md", "LICENSE", "SECURITY.md", "CONTRIBUTING.md", "THIRD-PARTY-NOTICES.txt", "changelog.json", "docs/RELEASING.md", ".github/dependabot.yml", ".github/workflows/build.yml"]
@@ -73,7 +75,7 @@ def static(app):
     base = git(app, "merge-base", "HEAD", "origin/main"); recent = git(app, "log", "--no-merges", "--format=%H", f"{base}..HEAD").split() if base else [l.split("\t")[0] for l in log.split("\n") if l]
     for l in filter(None, log.split("\n")):
         h, mail, subj = l.split("\t", 2)
-        if not mail.endswith("@users.noreply.github.com"): bad.append(f"{h[:7]} commit email is not a noreply address")
+        if mail != sync.AUTHOR[1] and not mail.endswith("@users.noreply.github.com"): bad.append(f"{h[:7]} commit email is not {sync.AUTHOR[1]} or a GitHub noreply address")
         if h in recent and re.match(r"(?i)fix(es|ed)?\b", subj):
             names = git(app, "show", "--name-only", "--format=", h).split("\n"); body = git(app, "show", "-s", "--format=%B", h)
             code = [n for n in names if n.endswith((".ts", ".tsx", ".rs")) and "test" not in n]
@@ -84,7 +86,7 @@ def static(app):
     return list(dict.fromkeys(bad)), warn
 
 def run(app, cmd, timeout=1800):
-    try: return subprocess.run(cmd, cwd=app, capture_output=True, text=True, timeout=timeout, env={**os.environ, "PATH": PATHS, "CARGO_BUILD_JOBS": "2"})
+    try: return subprocess.run(exe(cmd), cwd=app, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout, env={**os.environ, "PATH": PATHS, "CARGO_BUILD_JOBS": "2"})
     except subprocess.TimeoutExpired: return subprocess.CompletedProcess(cmd, 124, "", f"no answer in {timeout} s")
     except FileNotFoundError as e: return subprocess.CompletedProcess(cmd, 127, "", str(e))
 def tail(r): return " | ".join([l for l in re.sub(r"\x1b\[[0-9;]*m", "", r.stdout + r.stderr).split("\n") if l.strip()][-8:])[-700:]
@@ -118,9 +120,9 @@ def build(app, rust=False):
                 skipped += n.get("skipped", 0) + n.get("todo", 0); notes.append(f"npm test: {n.get('pass', 0)} passed, {n.get('skipped', 0)} skipped")
             if skipped: notes.append("skipped tests are not passes")
     if rust:
-        for c in (["nice", "cargo", "test", "--workspace"], ["nice", "cargo", "clippy", "--workspace", "--all-targets", "--", "-D", "warnings"]):
-            r = run(app, c, 3600)
-            if r.returncode: bad.append(f"{' '.join(c[1:3])}: {tail(r)}")
+        for c in (["cargo", "test", "--workspace"], ["cargo", "clippy", "--workspace", "--all-targets", "--", "-D", "warnings"]):
+            r = run(app, [*NICE, *c], 3600)
+            if r.returncode: bad.append(f"{' '.join(c[:2])}: {tail(r)}")
         n = "rust tests and clippy ran"
     else: n = "rust NOT run (--rust)"
     notes.append(n); return bad, notes
