@@ -1,6 +1,10 @@
-# Status (2026-11-26): resume here
-Owner chose the family look and said "dive in". Built: kit, template, `desk`, skill (linked into `~/.claude/skills`). Local git, no remote.
-**Checked:** 29 pipeline tests; a probe app passed `desk gate --rust` (Rust tests, clippy) and, after a small kit fix, `desk gate` (18 UI tests)
+# Status (2026-11-30): resume here
+**Moved to the Predator 2026-11-30:** repo og-crafts/desktop-pipeline (private); working copy `F:\Projects\OG-Crafts\desktop-pipeline`, skill
+junctioned into `C:\Users\ompra\.claude\skills`. `desk` runs on Windows (`bin\desk.cmd`; PR #2): gate, audit, new, sync, bump; `desk window`
+stays Linux (homelab). Commits as OG Crafts <ogcrafts20@gmail.com>. Breakwright #3 merged; Linehouse, Breakwright, Shardglass, Dispatch build and
+test on Windows. Below: history up to 11-26.
+
+Owner chose the family look and said "dive in". Built: kit, template, `desk`, skill (linked into `~/.claude/skills`). **Checked:** 29 pipeline tests; a probe app passed `desk gate --rust` (Rust tests, clippy) and, after a small kit fix, `desk gate` (18 UI tests)
 and `desk window` (real app, WebKitGTK). Pictures looked at.
 **Not checked:** the template's CI workflow on GitHub; Windows and macOS; a real update;
 the skill in real work; an independent review of this code.
