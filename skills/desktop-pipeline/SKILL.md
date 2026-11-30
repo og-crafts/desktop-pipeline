@@ -3,7 +3,7 @@ name: desktop-pipeline
 description: End-to-end pipeline for OGCrafts desktop apps (Tauri) in one family look - idea, design, build, review, window checks, release, update proof. Use when starting a new desktop app, adding a feature or fixing a bug in Dispatch, Linehouse, Breakwright, Shardglass or any og-crafts desktop app, changing the shared design, checking whether one is done, or releasing one.
 ---
 # Desktop pipeline
-Engine: `~/projects/desktop-pipeline/bin/desk` (no arguments for help), called `desk` below. Why each rule exists: `docs/DISPATCH-LEARNINGS.md`. Look: `docs/DESIGN-SYSTEM.md`. The app's own CLAUDE.md and the owner's words win over this file.
+Engine: `bin/desk` in the desktop-pipeline folder (no arguments for help), called `desk` below. Windows (the Predator, where desktop work lives since 2026-11-30): `F:\Projects\OG-Crafts\desktop-pipeline\bin\desk.cmd`; Linux: `~/projects/desktop-pipeline/bin/desk`. Why each rule exists: `docs/DISPATCH-LEARNINGS.md`. Look: `docs/DESIGN-SYSTEM.md`. The app's own CLAUDE.md and the owner's words win over this file.
 
 | Phase | Do | Leave the phase when |
 |---|---|---|
@@ -13,13 +13,13 @@ Engine: `~/projects/desktop-pipeline/bin/desk` (no arguments for help), called `
 | 4 Plan | Spec, plan, small stacked PRs. Rust core when the work is native or secret-heavy; TypeScript `src/core` when web or CLI share it | owner approves the plan |
 | 5 Build | Failing test, then code. App styles use tokens only. A part two apps need goes into the kit | `desk gate` passes |
 | 6 Review | Independent reviewer gets the diff, not your reasoning. Anything touching secrets, AI, sync or a local endpoint: always | no accepted finding open |
-| 7 Window | `desk window` (real app, Linux) with the main journey in `lab/walk.py`, including one restart; LOOK at the pictures. Then Windows: `docs/WINDOWS-CHECK.md` + `wincheck/` | both done, or "not checked" written down |
+| 7 Window | `desk window` (real app, Linux only: from Windows, run it on the homelab) with the main journey in `lab/walk.py`, including one restart; LOOK at the pictures. Then Windows: `docs/WINDOWS-CHECK.md` + `wincheck/` | both done, or "not checked" written down |
 | 8 Release | `docs/RELEASING.md` in the app; `desk bump`. Tag, publish, site: each needs the owner's yes | owner publishes |
 | 9 Proof | Install the version before and update inside the app | result in STATUS.md |
 | 10 Learn | A surprise becomes a gate rule with a test, a kit fix, or a line in DISPATCH-LEARNINGS.md, in that order | done |
 
 ## Kit
-- `kit/` in an app is a copy. Fix it in `~/projects/desktop-pipeline/kit`, run its tests, then `desk sync` in each app on its own branch. `desk audit` shows which apps are behind.
+- `kit/` in an app is a copy. Fix it in the pipeline's own `kit/`, run its tests, then `desk sync` in each app on its own branch. `desk audit` shows which apps are behind.
 - A kit change must be shown in a probe app (`desk new` in a scratch folder on disk, not /tmp) with `desk gate --rust` and `desk window`.
 - Apps not on the kit yet (Dispatch, Linehouse, Breakwright, Shardglass): their own CLAUDE.md rules apply; moving one is its own approved piece of work, never a side effect. Run only the gate checks that fit.
 
