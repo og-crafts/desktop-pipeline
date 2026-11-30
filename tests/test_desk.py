@@ -86,6 +86,8 @@ class App(unittest.TestCase):
     def test_long_status(self): (self.app / "STATUS.md").write_text("x\n" * 90); self.assertIn("STATUS.md has 90", self.bad())
     def test_email(self):
         subprocess.run(["git", "-c", "user.email=me@work.example", "commit", "-qm", "x", "--allow-empty"], cwd=self.app, check=True); self.assertIn("noreply", self.bad())
+    def test_og_crafts_email_is_fine(self):
+        subprocess.run(["git", "-c", "user.email=ogcrafts20@gmail.com", "commit", "-qm", "x", "--allow-empty"], cwd=self.app, check=True); self.assertNotIn("commit email", self.bad())
     def test_fix_needs_test(self):
         (self.app / "src/a.ts").write_text("export const a = 1\n"); self.commit("Fix a"); self.assertIn("without a test", self.bad())
     def test_fix_with_rust_test_or_reason(self):
