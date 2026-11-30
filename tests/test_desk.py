@@ -70,7 +70,7 @@ class App(unittest.TestCase):
         with self.assertRaises(SystemExit): sync.sync(self.app)
         sync.sync(self.app, force=True); self.assertEqual(self.bad(), "")
     def test_windows_line_endings_are_not_an_edit(self):
-        p = self.app / "kit/ui/kit.css"; p.write_bytes(p.read_bytes().replace(b"\n", b"\r\n")); self.assertEqual(sync.verify.problems(self.app / "kit"), [])
+        p = self.app / "kit/ui/kit.css"; p.write_bytes(p.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))  # a Windows checkout may already be CRLF; self.assertEqual(sync.verify.problems(self.app / "kit"), [])
     def test_stale_kit(self):
         m = self.app / "kit/MANIFEST.json"; j = json.loads(m.read_text()); j["ui/kit.css"] = "old"; m.write_text(json.dumps(j)); self.assertIn("kit is behind", self.bad())
     def test_tokens_edit(self): self.edit("src/tokens.css", "#171717", "#222222"); self.assertIn("tokens.css is not", self.bad())
