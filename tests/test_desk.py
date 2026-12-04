@@ -100,4 +100,31 @@ class App(unittest.TestCase):
     def test_bad_input(self):
         for a in (("Bad", "N", "#55c3ab", "t"), ("ok", 'N"', "#55c3ab", "t"), ("ok", "N", "#777777", "t"), ("ok", "N", "teal", "t"), ("demo", "N", "#55c3ab", "t")):
             with self.assertRaises(SystemExit): sync.new(*a, self.d.name)
+class Locks(unittest.TestCase):
+    """Dispatch, 2026-12-04: Dependabot moved react to 19 and left react-dom on 18; a lockfile merged from two PRs can disagree."""
+    PKG = {"dependencies": {"react": "^19.3.1", "react-dom": "^19.3.1"}, "devDependencies": {"@types/react": "^19.3.3", "@types/react-dom": "^19.3.0"}}
+    def lock(self, pkg=None, **versions):
+        v = {"react": "19.3.1", "react-dom": "19.3.1", "@types/react": "19.3.3", "@types/react-dom": "19.3.0", **versions}
+        root = pkg if pkg is not None else self.PKG
+        return {"lockfileVersion": 3, "packages": {"": dict(root), **{f"node_modules/{k}": {"version": x} for k, x in v.items()}}}
+    def test_agreeing_lock_passes(self): self.assertEqual(gate.lock_problems(self.PKG, self.lock()), [])
+    def test_lock_behind_package_json(self):
+        old = {"dependencies": {"react": "^18.3.1", "react-dom": "^19.3.1"}, "devDependencies": self.PKG["devDependencies"]}
+        self.assertIn("package-lock.json does not match package.json (dependencies: react): npm install", gate.lock_problems(self.PKG, self.lock(old)))
+    def test_a_set_on_two_majors(self):
+        out = "\n".join(gate.lock_problems(self.PKG, self.lock(**{"react-dom": "18.3.1", "@types/react-dom": "18.3.7"})))
+        self.assertIn("move together", out); self.assertIn("react 19", out); self.assertIn("react-dom 18", out)
+    def test_app_without_lock_is_skipped(self):
+        d = tempfile.TemporaryDirectory(); self.addCleanup(d.cleanup); app = sync.new("demo", "Demo", "#55c3ab", "A demo", d.name)
+        self.assertNotIn("package-lock", "\n".join(gate.static(app)[0]))
+        (app / "package-lock.json").write_text(json.dumps(self.lock({"dependencies": {}})))
+        self.assertIn("package-lock.json does not match", "\n".join(gate.static(app)[0]))
+    @unittest.skipUnless(shutil.which("cargo"), "no cargo")
+    def test_cargo_lock_out_of_date(self):
+        d = tempfile.TemporaryDirectory(); self.addCleanup(d.cleanup); c = Path(d.name)
+        (c / "src").mkdir(); (c / "src/lib.rs").write_text(""); toml = '[package]\nname = "probe"\nversion = "0.1.0"\nedition = "2021"\n'
+        (c / "Cargo.toml").write_text(toml); subprocess.run(["cargo", "generate-lockfile", "--offline"], cwd=c, capture_output=True, check=True)
+        self.assertIsNone(gate.cargo_lock_problem(c))
+        (c / "Cargo.toml").write_text(toml.replace("0.1.0", "0.2.0"))
+        self.assertIn("Cargo.lock does not match", gate.cargo_lock_problem(c))
 if __name__ == "__main__": unittest.main()

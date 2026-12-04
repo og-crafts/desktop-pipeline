@@ -31,4 +31,5 @@ Engine: `bin/desk` in the desktop-pipeline folder (no arguments for help), calle
 - AI proposes, the person approves each change. Local endpoints: 127.0.0.1, token, refuse Origin and foreign Host, off by default.
 - One build at a time on the homelab, `CARGO_BUILD_JOBS=2`. Never `pkill -f`; stop by PID.
 - Commits use OG Crafts <ogcrafts20@gmail.com> (older ones use the og-crafterr noreply address; leave them). No push, merge, tag, publish or paid call without the owner.
+- Dependency PRs: move a package set together (react, react-dom and their types); merge lockfile PRs one at a time, each brought up to date with main and green before the next; a major of anything that sends data gets a real-client test of what leaves. Details: DISPATCH-LEARNINGS.md "Dependency updates".
 - Keep STATUS.md (under 80 lines), the board card and memory current.
