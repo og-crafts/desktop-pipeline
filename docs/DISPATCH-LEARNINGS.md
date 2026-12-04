@@ -116,6 +116,19 @@ Type: **gate** = a machine can check it. **kit** = solve once in shared code. **
 - Timeouts have bitten twice: macOS at 15 minutes, clippy at 30. Set 60+ for Rust.
 - Dependabot: group monthly; pin CLI, API and installer template together; npm PRs conflict after one merges.
 
+### Dependency updates (Dispatch, 2026-12-04)
+| Learning | Type |
+|---|---|
+| Dependabot can move one package of a set that only works on one major together (react 19 with react-dom 18 and its types). Move the whole set in the PR | gate (`lock_problems`, SETS) |
+| A lockfile can agree with git and not with its manifest. Check `package.json` against the lock's own copy, and `cargo metadata --locked` | gate |
+| Merging several lockfile PRs: PRs without a lockfile first, then one lockfile PR at a time. After each merge, bring the next one up to date with main (`gh pr update-branch`), let CI's `npm ci` and tests pass, then merge. "Mergeable" on GitHub only means the text merges | step |
+| Once you push to a Dependabot branch it stops rebasing it; you own its updates from then on | step |
+| A major of a privacy-relevant dependency can turn data collection on: Sentry 11 dropped `sendDefaultPii` and collects everything unless each kind is turned off. Read the migration guide for removed privacy options; test with the real client and a fake transport, read what would be sent, and check the test fails when the option is flipped | gate (envelope test) + step |
+| A framework major can slow the development build only: React 19 records a stack per element, so a heavy jsdom test went from 1.9 s to 5 s and hit vitest's 5 s limit. Time it against main before blaming the code; give heavy tests an explicit real-time limit with the reason | step |
+| Tauri CLI bump: diff Tauri's NSIS template between the two CLI tags (`gh api repos/tauri-apps/tauri/contents/crates/tauri-bundler/src/bundle/windows/nsis/installer.nsi?ref=tauri-cli-vX`) before moving the version line | step |
+| On the Predator a full run fails 1 to 7 different tests each time under load; rerun the failed files alone and compare with main before judging a change | step |
+| Windows: git sometimes refuses one loose object again and again ("unable to write .git/objects/xx/…: Permission denied") while other writes work. Do the merge on GitHub (`gh pr update-branch`) instead of fighting it | step |
+
 ## 3. What to leave behind
 
 Override layers in CSS; a 1,000-line state hook; colours without scales; regex-guessed dialog buttons; status prose in CLAUDE.md;

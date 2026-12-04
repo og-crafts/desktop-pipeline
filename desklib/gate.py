@@ -30,6 +30,28 @@ def css_problems(name, raw):
     for m in re.finditer(r"\.k-[\w-]+[^{}]*\{", t): out.append(f"{at(m)} restyles the kit ({m[0].split('{')[0].strip()[:40]})")
     return out
 
+# Packages that only work on one major together. Dependabot has moved one without the others (Dispatch, 2026-12-04).
+SETS = [("react", "react-dom", "@types/react", "@types/react-dom")]
+
+def lock_problems(pkg, lock):
+    """package.json against package-lock.json: the lock's own copy of the wanted ranges, and sets on one major."""
+    out = []; got = lock.get("packages", {}); root = got.get("", {})
+    for k in ("dependencies", "devDependencies"):
+        want, have = pkg.get(k) or {}, root.get(k) or {}
+        if names := sorted(n for n in set(want) | set(have) if want.get(n) != have.get(n)):
+            out.append(f"package-lock.json does not match package.json ({k}: {', '.join(names)}): npm install")
+    for group in SETS:
+        v = {n: got[f"node_modules/{n}"]["version"] for n in group if "version" in got.get(f"node_modules/{n}", {})}
+        if len({x.split(".")[0] for x in v.values()}) > 1:
+            out.append("these move together, but are on different majors: " + ", ".join(f"{n} {x.split('.')[0]}" for n, x in v.items()))
+    return out
+
+def cargo_lock_problem(crate):
+    """None when Cargo.lock still fits Cargo.toml. A lock merged from two PRs can look clean to git and still not fit."""
+    r = run(crate, ["cargo", "metadata", "--locked", "--format-version", "1"], 600)
+    if r.returncode == 0: return None
+    return f"Cargo.lock does not match Cargo.toml: cargo update -w, then commit the lock. {tail(r)}"
+
 def static(app):
     """(failures, warnings). Reads only."""
     bad, warn = [], []
@@ -42,6 +64,9 @@ def static(app):
         if (app / "kit/MANIFEST.json").exists(): bad += sync.verify.problems(app / "kit")
         if s := sync.stale(app): bad.append(f"kit is behind the pipeline ({len(s)} files): desk sync")
     for p in app_css(app): bad += css_problems(str(p.relative_to(app)), text(p))
+    if (app / "package-lock.json").exists():
+        try: bad += lock_problems(json.loads(text(app / "package.json")), json.loads(text(app / "package-lock.json")))
+        except ValueError: bad.append("package.json or package-lock.json can't be read")
     src = list((app / "src").rglob("*.ts*"))
     for p in src:
         if re.search(r"\beval\(|new Function\(|dangerouslySetInnerHTML", text(p)): bad.append(f"{p.relative_to(app)} uses eval or raw HTML")
@@ -120,6 +145,7 @@ def build(app, rust=False):
                 skipped += n.get("skipped", 0) + n.get("todo", 0); notes.append(f"npm test: {n.get('pass', 0)} passed, {n.get('skipped', 0)} skipped")
             if skipped: notes.append("skipped tests are not passes")
     if rust:
+        if p := cargo_lock_problem(app): bad.append(p)
         for c in (["cargo", "test", "--workspace"], ["cargo", "clippy", "--workspace", "--all-targets", "--", "-D", "warnings"]):
             r = run(app, [*NICE, *c], 3600)
             if r.returncode: bad.append(f"{' '.join(c[:2])}: {tail(r)}")
