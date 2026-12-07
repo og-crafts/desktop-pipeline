@@ -24,5 +24,5 @@ Linehouse's kit copy is one update behind (its session owns the branch): `desk s
 Breakwright 16/16 (run 45768501060). Owner's installed copies and data untouched, scratch removed, task removed. No paid build was needed.
 Found: Breakwright lost settings on every restart (random helper port), fixed on the PR; Linehouse at 720x480 hides the session tab name.
 Not checked on Windows: scaling 125-200 %, drag and drop from Explorer, system dialogs, links to the browser, a real update, WSL/Git Bash/RDP.
-**Dispatch (2026-12-05):** API compare built as PRs #115–#119, waiting for the owner's review and merge; resume from the "Resume here" block in dispatch/CLAUDE.md (on feature/api-compare-5). **Next (owner's yes each):** merge Breakwright #3; Dispatch after #94; clippy clean-up in Linehouse;
+**Dispatch (2026-12-05):** API compare (#115–#119) and its minors (#120) merged, `main` f456ba2; next is the release (Windows check, then version bump + changelog). Resume from the "Resume here" block in dispatch/CLAUDE.md (on docs/resume-after-120 until PR #121 is merged). **Next (owner's yes each):** merge Breakwright #3; Dispatch after #94; clippy clean-up in Linehouse;
 template walk should restart the app once (skill says so; template not changed yet).
