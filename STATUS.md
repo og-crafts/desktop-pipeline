@@ -1,4 +1,14 @@
-# Status (2026-11-30): resume here
+# Status (2026-12-07): moving to another machine; resume here
+**Everything in git is pushed** (2026-12-07, checked: no uncommitted files and no unpushed branch in breakwright, desktop-pipeline,
+dispatch, linehouse, marketing, og-clipper, og-desk, ogcrafts-site, shardglass). New: `og-crafts/marketing` (PRIVATE, 598202f);
+site branding on `og-crafts/site` branch `brand/approved-og-logo` (not published; pages deploy from main only).
+**On the new machine:** clone the repos side by side under one folder (Dispatch remote og-crafts/dispatch, og-desk is og-crafterr/many-desks);
+junction this repo's skill into `~/.claude/skills/desktop-pipeline`; restore by hand what git does not carry: `.tmp/` (marketing AI and
+n8n keys, never in git), `breakwright-try/` (924 MB), `resources/` (100 MB), `_homelab-history/` (73 MB, holds a do-not-push bundle),
+root `RESUME.md`, Claude memory (`~/.claude/projects/<project-path>/memory/`, folder name follows the project path) and `~/bin/kan`.
+**Open work:** Dispatch release (see below and dispatch/CLAUDE.md "Resume here"; PR #121 docs open); marketing: see marketing/STATUS.md.
+
+## 2026-11-30: moved to the Predator
 **Moved to the Predator 2026-11-30:** repo og-crafts/desktop-pipeline (private); working copy `F:\Projects\OG-Crafts\desktop-pipeline`, skill
 junctioned into `C:\Users\ompra\.claude\skills`. `desk` runs on Windows (`bin\desk.cmd`; PR #2): gate, audit, new, sync, bump; `desk window`
 stays Linux (homelab). Commits as OG Crafts <ogcrafts20@gmail.com>. Breakwright #3 merged; Linehouse, Breakwright, Shardglass, Dispatch build and
