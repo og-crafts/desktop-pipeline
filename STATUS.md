@@ -6,7 +6,8 @@ site branding on `og-crafts/site` branch `brand/approved-og-logo` (not published
 junction this repo's skill into `~/.claude/skills/desktop-pipeline`; restore by hand what git does not carry: `.tmp/` (marketing AI and
 n8n keys, never in git), `breakwright-try/` (924 MB), `resources/` (100 MB), `_homelab-history/` (73 MB, holds a do-not-push bundle),
 root `RESUME.md`, Claude memory (`~/.claude/projects/<project-path>/memory/`, folder name follows the project path) and `~/bin/kan`.
-**Open work:** Dispatch release (see below and dispatch/CLAUDE.md "Resume here"; PR #121 docs open); marketing: see marketing/STATUS.md.
+**Open work (checked 2026-12-18):** Dispatch 0.4.0 is published; its site steps and update proof are left (dispatch/CLAUDE.md "Resume here", PR #123);
+PR #4 here (wincheck credentials) is open; marketing: see marketing/STATUS.md.
 
 ## 2026-11-30: moved to the Predator
 **Moved to the Predator 2026-11-30:** repo og-crafts/desktop-pipeline (private); working copy `F:\Projects\OG-Crafts\desktop-pipeline`, skill
@@ -34,5 +35,5 @@ Linehouse's kit copy is one update behind (its session owns the branch): `desk s
 Breakwright 16/16 (run 45768501060). Owner's installed copies and data untouched, scratch removed, task removed. No paid build was needed.
 Found: Breakwright lost settings on every restart (random helper port), fixed on the PR; Linehouse at 720x480 hides the session tab name.
 Not checked on Windows: scaling 125-200 %, drag and drop from Explorer, system dialogs, links to the browser, a real update, WSL/Git Bash/RDP.
-**Dispatch (2026-12-05):** API compare (#115–#119) and its minors (#120) merged, `main` f456ba2; next is the release (Windows check, then version bump + changelog). Resume from the "Resume here" block in dispatch/CLAUDE.md (on docs/resume-after-120 until PR #121 is merged). **Next (owner's yes each):** merge Breakwright #3; Dispatch after #94; clippy clean-up in Linehouse;
+**Dispatch (2026-12-05):** API compare (#115–#119) and its minors (#120) merged, released in 0.4.0 on 2026-12-07. Resume from the "Resume here" block in dispatch/CLAUDE.md. **Next (owner's yes each):** Dispatch after #94; clippy clean-up in Linehouse;
 template walk should restart the app once (skill says so; template not changed yet).
