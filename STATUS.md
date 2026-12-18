@@ -6,7 +6,7 @@ site branding on `og-crafts/site` branch `brand/approved-og-logo` (not published
 junction this repo's skill into `~/.claude/skills/desktop-pipeline`; restore by hand what git does not carry: `.tmp/` (marketing AI and
 n8n keys, never in git), `breakwright-try/` (924 MB), `resources/` (100 MB), `_homelab-history/` (73 MB, holds a do-not-push bundle),
 root `RESUME.md`, Claude memory (`~/.claude/projects/<project-path>/memory/`, folder name follows the project path) and `~/bin/kan`.
-**Open work (checked 2026-12-18):** Dispatch 0.4.0 is out and both sites show it (#123, #125, site #5); the 0.3.0 to 0.4.0 update proof is left (dispatch/CLAUDE.md "Resume here");
+**Open work (checked 2026-12-18):** Dispatch 0.4.0 is out and both sites show it (#123, #125, site #5); the 0.3.0 to 0.4.0 update proof passed on 2026-12-18 (dispatch/CLAUDE.md "Resume here");
 PR #4 here (wincheck credentials) is open; marketing: see marketing/STATUS.md.
 
 ## 2026-11-30: moved to the Predator
